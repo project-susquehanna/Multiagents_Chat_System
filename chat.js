@@ -41,6 +41,12 @@ async function startAgent(model, prompt, message, temp, maxOutputTokens, parser 
         return await requestAgent(prompt, 1);
     } catch (firstError) {
     if (firstError.status === 429) {
+        if(String(firstError.message).includes("per day")){
+            const quotaError =  new Error("Rate limit exceeded for today. Please try again tomorrow.");
+            quotaError.statusCode = 429;
+            quotaError.code = "QUOTA_EXHAUSTED";
+            throw quotaError;
+        } 
         await new Promise(resolve => setTimeout(resolve, 60_000));
         return await requestAgent(prompt, 2);
     }
