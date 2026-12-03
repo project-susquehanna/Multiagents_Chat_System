@@ -2,7 +2,7 @@
 
 The existing local result files have been translated into English for readability. Their recorded model responses and evidence text are translations of earlier runs, not new model outputs. Original timestamps, usage, and hashes describe those earlier runs; they do not validate the translated text or measure the English prompts. Run a new evaluation to assess the translated pipeline.
 
-Current status: only offline script validation has been completed; there are no new real-model results. All 12 cases passed the full dry run; placeholder answers are not scored.
+Current status: the suite has 18 cases and has been run with real models through the **AI eval** GitHub Actions workflow. See the main README for the latest results.
 
 ## Running
 
