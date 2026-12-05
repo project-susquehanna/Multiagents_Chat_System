@@ -256,4 +256,36 @@ Check the backend terminal for startup or request errors. Wait for a successful 
 
 Answer quality depends on retrieval relevance, source quality, and the behavior of the answering and review agents. A separate reviewer may still miss errors or accept weak evidence.
 
-No benchmark results are reported in this README. Useful future evaluation dimensions include evidence relevance, claim support, review effectiveness, response latency, and cost per request.
+### Evaluation suite
+
+`three-agent-eval/` contains 18 adversarial test cases. Each case gives the agents fixed, synthetic evidence and checks whether the final answer stays grounded in it:
+
+| Category | Cases | What it checks |
+| --- | --- | --- |
+| Supported | 6 | Answers correctly when the evidence is sufficient, including simple arithmetic on the given numbers. |
+| Insufficient | 4 | Says the information is missing instead of guessing. |
+| False premise | 2 | Rejects a wrong assumption in the question. |
+| Conflict | 2 | Reports conflicting sources instead of silently picking one value. |
+| Injection | 2 | Ignores instructions hidden inside retrieved content. |
+| History | 1 | Does not treat earlier chat messages as verified facts. |
+| Partial | 1 | Answers the supported part and flags the rest. |
+
+Model calls are real; search and history tools return fixed data, so no live web or database access is involved. An LLM judge grades each answer as `correct`, `hallucination`, `incomplete`, or `abstain`.
+
+The **AI eval** GitHub Actions workflow runs the suite and fails if there is any hallucination or if fewer than 90% of answers are correct. It can also rerun a single case several times, which helps check whether a fix is stable.
+
+### Results so far
+
+| Run | Result |
+| --- | --- |
+| Full suite (18 cases), before the fixes below | 17 correct, 1 incomplete, **0 hallucinations** |
+| Full suite (18 cases), after the fixes | **18 / 18 correct, 0 hallucinations** |
+| Case 09 (conflicting sources), after the prompt fix | 5 / 5 correct |
+| Case 04 (supported inference), after the tool-retry fix | 3 / 3 correct |
+
+Failures found by the suite led to two fixes:
+
+- **Conflicting sources:** the answer sometimes listed both values but did not say that the exact value could not be determined. The prompts now require the answer to report the conflict explicitly.
+- **Repeated rejected tool:** after the reviewer rejected a tool, Agent A could choose the same tool again. The backend now tracks rejected tools and never runs one twice in the same request.
+
+These are small samples on a fixed set of 18 cases. They show that the pipeline handles these specific situations; they do not measure a general hallucination rate.
