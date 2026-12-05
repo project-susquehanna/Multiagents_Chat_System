@@ -279,6 +279,7 @@ The **AI eval** GitHub Actions workflow runs the suite and fails if there is any
 | Run | Result |
 | --- | --- |
 | Full suite (18 cases), before the fixes below | 17 correct, 1 incomplete, **0 hallucinations** |
+| Full suite (18 cases), after the fixes | **18 / 18 correct, 0 hallucinations** |
 | Case 09 (conflicting sources), after the prompt fix | 5 / 5 correct |
 | Case 04 (supported inference), after the tool-retry fix | 3 / 3 correct |
 
