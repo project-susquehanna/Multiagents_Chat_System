@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat Test</title>
+    <title>Agent Chat</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,12 +18,10 @@
             <div id="signIn"></div>
         </section>
 
-        <section id="box" class="chat-window" aria-live="polite"></section>
-
-        <p id="reply" class="status-text"></p>
+        <section id="box" class="chat-window" role="log" aria-label="Conversation" aria-live="polite"></section>
 
         <div class="chat-input-area">
-            <input id="messageInput" type="text" placeholder="Message Agent Chat">
+            <input id="messageInput" type="text" placeholder="Message Agent Chat" aria-label="Message" autocomplete="off">
             <button id="sendButton" type="button" aria-label="Send message"></button>
         </div>
     </main>
