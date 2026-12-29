@@ -1,15 +1,11 @@
 :root {
     color-scheme: light;
     --bg: #f5f5f5;
-    --panel: rgba(255, 255, 255, 0.72);
-    --panel-strong: #ffffff;
     --line: rgba(15, 23, 42, 0.08);
     --text: #1d1d1f;
     --text-soft: #6a6d73;
     --muted: #8b8f98;
     --user-bg: #f0f1f5;
-    --assistant-bg: #eceafc;
-    --assistant-accent: #5c4ce6;
     --danger-bg: #fff1f0;
     --danger-text: #c2410c;
     --danger-line: #fec5b5;
@@ -30,6 +26,7 @@ html, body {
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: stretch;
@@ -42,9 +39,10 @@ input {
 
 .chat-app {
     width: min(1280px, 100%);
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr);
     background: var(--bg);
 }
 
@@ -63,13 +61,6 @@ input {
     font-size: clamp(20px, 2vw, 28px);
     font-weight: 700;
     letter-spacing: -0.04em;
-}
-
-.chat-header p {
-    margin: 0;
-    color: var(--text-soft);
-    font-size: 13px;
-    line-height: 1.4;
 }
 
 #userButton {
@@ -103,7 +94,7 @@ body:not(.is-signed-in) .chat-input-area {
 
 #box {
     width: 100%;
-    height: calc(100vh - 150px);
+    min-height: 0;
     padding: 26px clamp(16px, 4vw, 56px) 112px;
     overflow-y: auto;
     display: flex;
@@ -215,10 +206,6 @@ body:not(.is-signed-in) .chat-input-area {
     color: #4d59e8;
 }
 
-.status-text {
-    display: none;
-}
-
 .chat-input-area {
     position: fixed;
     left: 50%;
@@ -309,9 +296,27 @@ body:not(.is-signed-in) .chat-input-area {
     background: #111111;
 }
 
-#messageInput:focus-visible,
-#sendButton:focus-visible {
+#messageInput:focus-visible {
     outline: none;
+}
+
+.chat-input-area:focus-within {
+    border-color: rgba(15, 23, 42, 0.28);
+}
+
+#sendButton:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #box {
+        scroll-behavior: auto;
+    }
+
+    #sendButton {
+        transition: none;
+    }
 }
 
 @media (max-width: 700px) {
@@ -319,14 +324,15 @@ body:not(.is-signed-in) .chat-input-area {
         padding: 16px 18px 14px;
     }
 
-    .chat-header p {
-        display: none;
-    }
-
     #box {
-        height: calc(100vh - 120px);
         padding: 18px 16px 100px;
         gap: 16px;
+    }
+
+    .agent-a-message,
+    .agent-b-message,
+    .agent-c-message {
+        margin-left: 6px;
     }
 
     .message {
