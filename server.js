@@ -28,9 +28,27 @@ const rateBuckets = new Map();
 const chatRateLimit = Number.parseInt(process.env.CHAT_RATE_LIMIT || "10", 10);
 const chatRateWindowMs = Number.parseInt(process.env.CHAT_RATE_WINDOW_MS || "60000", 10);
 
+setInterval(() => {
+    const now = Date.now();
+    for (const [key,bucket] of rateBuckets) {
+         if (now >= bucket.resetAt) rateBuckets.delete(key);
+    }
+},chatRateWindowMs).unref()
+
+
+function identifyUser(req, res, next) {
+    const { isAuthenticated, userId } = getAuth(req);
+    if (!isAuthenticated || !userId) {
+        return res.status(401).json({ error: "Please sign in first" });
+    }
+    req.user = { id: userId };
+    next();
+}
+
+
 function chatLimiter(req, res, next) {
     const now = Date.now();
-    const clientKey = req.socket.remoteAddress || "unknown";
+    const clientKey = req.user.id;
     const bucket = rateBuckets.get(clientKey);
 
     if (!bucket || now >= bucket.resetAt) {
@@ -47,14 +65,6 @@ function chatLimiter(req, res, next) {
     bucket.count += 1;
     next();
 }
-function identifyUser(req, res, next) {
-    const { isAuthenticated, userId } = getAuth(req);
-    if (!isAuthenticated || !userId) {
-        return res.status(401).json({ error: "Please sign in first" });
-    }
-    req.user = { id: userId };
-    next();
-}
 
 app.use(clerkMiddleware());
 app.use(express.json());
@@ -64,12 +74,12 @@ app.get("/auth/config", (req, res) => {
     }
     res.json({ publishableKey: process.env.CLERK_PUBLISHABLE_KEY });
 });
-app.use("/chat", (req, res, next) => {
+app.use("/chat", identifyUser, (req, res, next) => {
     if (req.method === "POST" && req.path === "/") {
         return chatLimiter(req, res, next);
     }
     next();
-}, identifyUser, chatRouter);
+}, chatRouter);
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "chatdemo.html"));
