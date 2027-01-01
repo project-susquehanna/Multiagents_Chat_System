@@ -1,7 +1,7 @@
 const sql = require("./db");
 const { toolUser } = require("./toolUser");
 const Groq = require("groq-sdk");
-const groq = new Groq({apiKey: process.env.GROQ_API_KEY});
+const groq = new Groq({apiKey: process.env.GROQ_API_KEY,maxRetries: 0});
 const express = require('express');
 const router = express.Router();
 const { createEmbedding } = require("./createEmbedding");
@@ -46,9 +46,13 @@ async function startAgent(model, prompt, message, temp, maxOutputTokens, parser 
             quotaError.statusCode = 429;
             quotaError.code = "QUOTA_EXHAUSTED";
             throw quotaError;
-        } 
-        await new Promise(resolve => setTimeout(resolve, 60_000));
-        return await requestAgent(prompt, 2);
+        }
+        let waitSeconds = Number(firstError.headers?.get("retry-after"));
+        waitSeconds = Number.isFinite(waitSeconds) && waitSeconds > 0 ? Math.ceil(waitSeconds) : 60;
+        const busyError = new Error(`The server is busy. Please try again ${waitSeconds} seconds later.`);
+        busyError.statusCode = 429;
+        busyError.code = "RATE_LIMITED";
+        throw busyError;
     }
     const jsonFailed =
         firstError instanceof AgentOutputValidationError || (firstError.status === 400 && /json_validate_failed|Failed to generate JSON/i.test(String(firstError.message)));
